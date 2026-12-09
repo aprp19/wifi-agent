@@ -1,6 +1,6 @@
 [package]
 name = "wifi-agent"
-version = "0.1.0"
+version = "0.1.1"
 description = "Makes Wi-Fi logins on the MikroTik router for paid bookings"
 edition = "2024"
 

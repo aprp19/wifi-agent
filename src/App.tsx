@@ -163,7 +163,7 @@ export default function App() {
         <button className="ghost" title="Settings" aria-label="Settings" onClick={() => setPanel("settings")}>
           <SettingsIcon />
         </button>
-        <button className="ghost" title="Minimize" aria-label="Minimize" onClick={() => win.minimize().catch(showError)}>
+        <button className="ghost" title="Minimize to tray" aria-label="Minimize to tray" onClick={hide}>
           <Minus />
         </button>
         <button className="ghost close" title="Hide to tray" aria-label="Hide to tray" onClick={hide}>

@@ -299,6 +299,12 @@ pub fn run() {
                 let _ = std::fs::write(&marker, "");
             }
 
+            // Set the window's icon in code too, so the taskbar and Alt+Tab always show the Pelita
+            // logo (in dev mode and after a restore), not only what the exe embeds.
+            if let (Some(window), Some(icon)) = (app.get_webview_window("main"), app.default_window_icon()) {
+                let _ = window.set_icon(icon.clone());
+            }
+
             let item = |id: &str, text: &str| MenuItem::with_id(app, id, text, true, None::<&str>);
             let autostart = CheckMenuItem::with_id(
                 app,
@@ -359,11 +365,17 @@ pub fn run() {
             Ok(())
         })
         // Closing (Alt+F4) hides to the tray: the agent keeps working.
-        .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
+        .on_window_event(|window, event| match event {
+            WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
                 let _ = window.app_handle().emit("launcher-hide", ());
             }
+            // Minimizing (the header button, Win+Down, a click on the taskbar button) goes to the
+            // tray instead of leaving a taskbar entry: the agent lives there.
+            WindowEvent::Resized(_) if window.is_minimized().unwrap_or(false) => {
+                let _ = window.hide();
+            }
+            _ => {}
         })
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

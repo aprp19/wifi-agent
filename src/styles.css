@@ -1,0 +1,205 @@
+@font-face { font-family: "Readex Pro"; font-weight: 400; font-display: swap; src: url("./fonts/readex-pro-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Readex Pro"; font-weight: 500; font-display: swap; src: url("./fonts/readex-pro-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Readex Pro"; font-weight: 600; font-display: swap; src: url("./fonts/readex-pro-latin-600-normal.woff2") format("woff2"); }
+/* Windows 11 style glass. The desktop blur itself is the native acrylic effect
+   set in tauri.conf.json; these layers are translucent so it shows through. */
+:root {
+  color-scheme: dark;
+  font: 13px/1.4 "Readex Pro", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: #f8e6ed;
+  --muted: rgb(217 180 195 / 0.86);
+  --line: rgb(248 230 237 / 0.11);
+  --shine: inset 0 1px 0 rgb(255 240 246 / 0.08);
+  --card: rgb(253 244 247 / 0.07);
+  --hover: rgb(253 244 247 / 0.13);
+  --accent: #ef9cd6;
+  --on-accent: #2a0e16;
+  --maroon: #a32848;
+  --success: #8fd4a3;
+  --warn: #f5c76a;
+  --danger: #ff9a93;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; overflow: hidden; background: transparent; }
+body { user-select: none; }
+h1 { font: 600 20px/1.3 "Readex Pro", "Segoe UI", sans-serif; letter-spacing: -0.02em; margin: 0; }
+h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+p { margin: 0; }
+svg { width: 16px; height: 16px; flex: none; stroke-width: 1.75; }
+.muted { color: var(--muted); }
+
+#shell {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgb(163 40 72 / 0.34), transparent 70%),
+    radial-gradient(100% 60% at 100% 100%, rgb(239 156 214 / 0.14), transparent 70%),
+    rgb(31 10 16 / 0.56);
+  opacity: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: var(--shine);
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+}
+button:hover { background: var(--hover); }
+button:active { background: var(--card); transform: scale(0.95); transition-duration: 0.08s; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button.ghost { position: relative; display: inline-grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+button.ghost:hover { background: var(--hover); }
+button.ghost.close:hover { background: #a3241d; }
+button.primary { background: var(--accent); color: var(--on-accent); border: 0; font-weight: 600; padding: 9px 24px; margin-top: 14px; }
+button.primary:hover { background: #f4b3e0; }
+
+header { display: flex; align-items: center; gap: 2px; height: 48px; flex: none; padding: 0 8px 0 14px; }
+.logo { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(135deg, #c13558, #7a1c36); box-shadow: var(--shine); }
+.logo img { width: 16px; height: 16px; }
+.logo.large { width: 60px; height: 60px; border-radius: 16px; font-size: 30px; margin-bottom: 16px; }
+.title { flex: 1; font-weight: 600; margin-left: 6px; }
+#badge { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+#error { margin: 0 14px; padding: 8px 12px; border-radius: 6px; background: rgb(163 36 29 / 0.32); border: 1px solid rgb(255 154 147 / 0.25); }
+#login-view { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 6px; }
+main > div, .search { margin: 0 14px; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.search { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line); border-bottom-color: rgb(248 230 237 / 0.4); border-radius: 6px; background: var(--card); }
+.search:focus-within { border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); background: rgb(31 10 16 / 0.4); }
+.search input { flex: 1; min-width: 0; height: 34px; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.search input::placeholder { color: var(--muted); }
+kbd { font: 10px "Segoe UI", sans-serif; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 2px 6px; }
+
+main > .scroll { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.25) transparent; flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 0 14px 2px; }
+#apps { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.card { position: relative; display: grid; min-width: 0; }
+.card .launch { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; min-width: 0; padding: 12px; border-radius: 8px; }
+.tile { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 6px; border-radius: 8px; background: linear-gradient(135deg, rgb(163 40 72 / 0.55), rgb(239 156 214 / 0.25)); box-shadow: var(--shine); }
+.tile svg { width: 18px; height: 18px; }
+.card .star { position: absolute; top: 6px; right: 6px; color: rgb(248 230 237 / 0.4); }
+.card .star[aria-pressed="true"] { color: #fce100; }
+.card .star[aria-pressed="true"] svg { fill: currentColor; }
+
+.dot { display: inline-block; width: 6px; height: 6px; margin: 0 6px; border-radius: 50%; vertical-align: middle; }
+.dot.online { background: var(--success); }
+.dot.maintenance { background: var(--warn); }
+.dot.offline { background: var(--danger); }
+
+.status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; font-size: 11px; color: var(--muted); }
+.status .dot { margin-left: 0; }
+main > footer { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); background: rgb(31 10 16 / 0.35); }
+footer div { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+#avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, rgb(163 40 72 / 0.7), rgb(239 156 214 / 0.35)); font-weight: 600; }
+
+.panel-layer { position: absolute; inset: 48px 0 0; }
+aside { height: 100%; overflow-y: auto; padding: 6px 14px 14px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.panel-head h2 { margin: 0; font-size: 18px; }
+.group { margin-bottom: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shine); }
+.option { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; }
+.option + .option { border-top: 1px solid var(--line); }
+.group + p { margin: 0 2px 14px; }
+
+/* Windows 11 toggle switch */
+input[role="switch"] { appearance: none; position: relative; flex: none; width: 40px; height: 20px; margin: 0; border: 1px solid rgb(248 230 237 / 0.55); border-radius: 10px; cursor: pointer; }
+input[role="switch"]::after { content: ""; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: rgb(248 230 237 / 0.75); transition: transform 0.15s ease; }
+input[role="switch"]:checked { background: var(--accent); border-color: var(--accent); }
+input[role="switch"]:checked::after { background: var(--on-accent); transform: translateX(20px); }
+
+ul { list-style: none; margin: 0; padding: 0; }
+li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shine); }
+
+/* ---- Motion. Screen movement lives in src/motion.ts; these are small CSS details. ---- */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6); } }
+
+/* Motion moves the app cards, so CSS must not also transition their transform. */
+.card .launch { transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.35s var(--ease); }
+.card .launch:hover { box-shadow: var(--shine), 0 8px 20px rgb(0 0 0 / 0.3); border-color: rgb(255 255 255 / 0.2); }
+.tile { transition: transform 0.4s var(--ease); }
+.launch:hover .tile { transform: scale(1.12) rotate(-4deg); }
+.card .star[aria-pressed="true"] svg { animation: pop 0.35s var(--ease); }
+.search { transition: background 0.2s ease, box-shadow 0.25s var(--ease), border-color 0.2s ease; }
+
+/* The screen behind a panel sinks back instead of vanishing. */
+.screen { transition: opacity 0.2s ease, transform 0.35s var(--ease), visibility 0s; }
+.panel-open .screen { opacity: 0; transform: scale(0.96); visibility: hidden; transition: opacity 0.15s ease, transform 0.35s var(--ease), visibility 0s 0.15s; }
+aside li, aside .group { animation: rise 0.4s var(--ease) 0.05s backwards; }
+#error { animation: rise 0.3s var(--ease); }
+input[role="switch"], input[role="switch"]::after { transition: background 0.2s ease, border-color 0.2s ease, transform 0.35s var(--ease), width 0.2s var(--ease); }
+input[role="switch"]:active::after { width: 15px; }
+input[role="switch"]:checked:active::after { transform: translateX(17px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ---- Wi-Fi agent additions, same glass language ---- */
+h3 { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 16px 2px 6px; }
+h3:first-of-type { margin-top: 4px; }
+.find { display: flex; gap: 8px; }
+.find .search { flex: 1; min-width: 0; margin: 0; }
+input.date, input.plain, select { font: inherit; color: inherit; color-scheme: dark; background: rgb(31 10 16 / 0.4); border: 1px solid var(--line); border-bottom-color: rgb(248 230 237 / 0.4); border-radius: 6px; height: 32px; padding: 0 8px; min-width: 0; transition: background 0.2s ease, box-shadow 0.25s var(--ease), border-color 0.2s ease; }
+input.date { width: 138px; flex: none; height: 36px; }
+input.date:focus, input.plain:focus, select:focus { outline: 0; border-bottom-color: var(--accent); box-shadow: 0 1px 0 var(--accent); }
+input.plain { user-select: text; }
+.option.field { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 10px; }
+.option.field > input, .option.field > select { width: 100%; }
+.option.field > input.narrow { width: 96px; }
+select option { background: #2a0e16; }
+.option > span:first-child { white-space: nowrap; }
+
+/* Save stays in reach while the settings scroll. */
+aside { display: flex; flex-direction: column; padding-bottom: 0; }
+aside .save { position: sticky; bottom: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: auto -14px 0; padding: 10px 14px; border-top: 1px solid var(--line); background: rgb(31 10 16 / 0.82); backdrop-filter: blur(12px); }
+aside .save .primary { margin: 0; padding: 7px 28px; }
+.note { flex: 1; min-width: 0; font-size: 12px; color: var(--success); }
+.note.bad, .bad { color: var(--danger); }
+
+#orders { display: flex; flex-direction: column; gap: 8px; }
+.order { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shine); }
+.order .who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.order .tile { margin: 0; flex: none; }
+.order .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voucher { display: flex; align-items: center; gap: 6px; user-select: text; }
+.voucher .dot { margin: 0 2px 0 0; }
+.voucher .ghost { width: 24px; height: 24px; }
+code { font: 600 12.5px Consolas, "Cascadia Mono", monospace; letter-spacing: 0.05em; user-select: text; }
+.scroll h2 { margin-top: 18px; }
+.scroll h2:first-child, .result + h2 { margin-top: 0; }
+.scroll { padding-bottom: 8px; }
+.result { margin-bottom: 14px; padding: 12px; border: 1px solid rgb(239 156 214 / 0.5); border-radius: 8px; background: rgb(239 156 214 / 0.1); box-shadow: var(--shine); display: flex; flex-direction: column; gap: 6px; }
+.result-head { display: flex; justify-content: space-between; align-items: center; }
+.cred { display: flex; align-items: center; gap: 10px; }
+.cred .muted { width: 72px; }
+.cred code { flex: 1; font-size: 20px; letter-spacing: 0.08em; }
+button svg { margin-right: 4px; vertical-align: -3px; }
+button.ghost svg { margin: 0; vertical-align: baseline; }
+aside li.ok strong { color: var(--success); }
+aside li.error strong { color: var(--danger); }
+
+/* The panel starts below the banner instead of covering it: it is a flex child, and the screen it
+   hides drops out of the flow while it is open. */
+.panel-layer { position: relative; inset: auto; flex: 1; min-height: 0; }
+.panel-open .screen { position: absolute; inset: 48px 0 0; }
+aside { height: 100%; }
+
+/* Live panel */
+.live-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+.dot.idle { background: rgb(248 230 237 / 0.35); }
+.meter { width: 100%; height: 4px; border-radius: 2px; background: rgb(248 230 237 / 0.12); overflow: hidden; }
+.meter i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transition: width 0.5s var(--ease); }
+aside li.over { border-color: rgb(245 199 106 / 0.5); }
+aside li.over .meter i { background: var(--warn); }
+aside li.warn strong { color: var(--warn); }

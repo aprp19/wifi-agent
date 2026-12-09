@@ -97,21 +97,43 @@ fn save_settings(st: Shared, input: SettingsInput) -> Result<(), String> {
 
 /// Tries the form's values (not the saved ones) against the router.
 #[tauri::command]
-async fn test_router(st: Shared<'_>, input: SettingsInput) -> Result<String, String> {
+async fn test_router(app: AppHandle, st: Shared<'_>, input: SettingsInput) -> Result<String, String> {
     let mut settings = input.settings;
     settings.clean()?;
     let password = if input.router_password.is_empty() { st.secrets().router_password } else { input.router_password };
-    mikrotik::Router::new(&settings, &password)?.ping().await
+    let result = mikrotik::Router::new(&settings, &password)?.ping().await;
+    // What the test found is what the dot shows.
+    st.update_health(&app, |h| match &result {
+        Ok(_) => {
+            h.router = "ok".into();
+            h.router_message.clear();
+        }
+        Err(e) => {
+            h.router = "error".into();
+            h.router_message = e.clone();
+        }
+    });
+    result
 }
 
 /// Tries the form's values against the backend by listing today's orders.
 #[tauri::command]
-async fn test_backend(st: Shared<'_>, input: SettingsInput) -> Result<String, String> {
+async fn test_backend(app: AppHandle, st: Shared<'_>, input: SettingsInput) -> Result<String, String> {
     let mut settings = input.settings;
     settings.clean()?;
     let key = if input.agent_key.trim().is_empty() { st.secrets().agent_key } else { input.agent_key.trim().to_string() };
-    let orders = Backend::new(&settings, &key)?.orders("", "").await?;
-    Ok(format!("Connected. {} paid order(s) today.", orders.len()))
+    let result = Backend::new(&settings, &key)?.orders("", "").await;
+    st.update_health(&app, |h| match &result {
+        Ok(_) => {
+            h.backend = "ok".into();
+            h.backend_message.clear();
+        }
+        Err(e) => {
+            h.backend = "error".into();
+            h.backend_message = e.clone();
+        }
+    });
+    result.map(|orders| format!("Connected. {} paid order(s) today.", orders.len()))
 }
 
 #[tauri::command]

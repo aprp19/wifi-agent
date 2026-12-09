@@ -45,14 +45,20 @@ pub async fn provision(app: &AppHandle, st: &AppState, backend: &Backend, router
 
 async fn tick(app: &AppHandle, st: &AppState) {
     let (settings, secrets) = (st.settings(), st.secrets());
-    if !settings.auto_provision || !st.configured() {
-        return;
-    }
+    // The backend is watched as soon as it is set up, whatever the router or the automatic
+    // option say: its dot must show whether it is reachable. Logins are only taken when they
+    // can be made, so nothing is leased and then left waiting.
     let backend = match Backend::new(&settings, &secrets.agent_key) {
         Ok(b) => b,
         Err(_) => return,
     };
-    let jobs = match backend.claim().await {
+    let router_ready = !settings.router_user.is_empty() && !secrets.router_password.is_empty();
+    let polled = if settings.auto_provision && router_ready {
+        backend.claim().await
+    } else {
+        backend.orders("", "").await.map(|_| Vec::new())
+    };
+    let jobs = match polled {
         Ok(jobs) => {
             st.update_health(app, |h| {
                 if h.backend != "ok" {

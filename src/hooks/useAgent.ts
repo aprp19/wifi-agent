@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { api, type Health, type LogLine } from "../api";
 import { toast } from "../lib";
@@ -36,6 +36,9 @@ export function useOrders(date: string, q: string, enabled: boolean) {
     queryKey: ["orders", date, q],
     queryFn: () => api.findOrders(date, q),
     enabled,
+    // Typing in the search box keeps the list on screen until the new one arrives, so rows
+    // slide into place instead of vanishing and re-entering on every keystroke.
+    placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
 }

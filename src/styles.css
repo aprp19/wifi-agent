@@ -203,3 +203,29 @@ aside { height: 100%; }
 aside li.over { border-color: rgb(245 199 106 / 0.5); }
 aside li.over .meter i { background: var(--warn); }
 aside li.warn strong { color: var(--warn); }
+
+/* ---- Fluid motion fixes ---- */
+/* The panel overlays the screen inside one stage, so opening or closing it never resizes the page. */
+.stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.panel-layer { position: absolute; inset: 0; flex: none; will-change: transform, opacity; }
+.panel-open .screen { position: static; }
+.screen { will-change: transform, opacity; }
+aside { height: 100%; overscroll-behavior: contain; }
+
+/* The banner and the new-login card grow in and out instead of shoving the page. */
+.error-wrap, .result-wrap { overflow: hidden; }
+.error-wrap #error { margin: 0 14px 8px; animation: none; }
+.result-wrap .result { margin-bottom: 14px; }
+.result { margin-bottom: 0; }
+#orders { position: relative; }
+
+/* ---- See-through window ----
+   The desktop blur is the native acrylic set in tauri.conf.json. The shell only adds a light tint
+   and a faint glow on top, so the desktop stays visible behind the window. Cards stay as they were. */
+#shell {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgb(163 40 72 / 0.26), transparent 70%),
+    radial-gradient(100% 60% at 100% 100%, rgb(239 156 214 / 0.1), transparent 70%),
+    rgb(31 10 16 / 0.2);
+}
+main > footer, aside .save { background: rgb(31 10 16 / 0.28); }

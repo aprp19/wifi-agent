@@ -82,6 +82,10 @@ export default function App() {
   useTauriEvent("tray-settings", () => setPanel("settings"));
 
   useEffect(() => {
+    // Fetch the panels' code now so the first open slides in at once instead of waiting.
+    void import("./components/SettingsPanel");
+    void import("./components/ActivityPanel");
+    void import("./components/LivePanel");
     void checkConfigured();
     // The window may already be visible, for example after a reload in development.
     win.isVisible().then((isVisible) => isVisible && shown(), showError);
@@ -167,8 +171,21 @@ export default function App() {
         </button>
       </header>
 
-      {message && <p id="error" role="alert">{message}</p>}
+      <AnimatePresence initial={false}>
+        {message && (
+          <m.div
+            key="error"
+            className="error-wrap"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1, transition: spring }}
+            exit={{ height: 0, opacity: 0, transition: { duration: 0.15, ease: "easeIn" } }}
+          >
+            <p id="error" role="alert">{message}</p>
+          </m.div>
+        )}
+      </AnimatePresence>
 
+      <div className="stage">
       <div className="screen">
         <Home
           orders={orders}
@@ -210,6 +227,7 @@ export default function App() {
           </m.div>
         )}
       </AnimatePresence>
+      </div>
     </m.div>
   );
 }

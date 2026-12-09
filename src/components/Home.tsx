@@ -42,11 +42,12 @@ function CopyButton({ text, label }: { text: string; label: string }) {
 function Result({ made, who, onClose }: { made: MadeLogin; who: string; onClose: () => void }) {
   return (
     <m.div
-      className="result"
-      initial={{ opacity: 0, y: -10, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1, transition: spring }}
-      exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.12 } }}
+      className="result-wrap"
+      initial={{ height: 0, opacity: 0 }}
+      animate={{ height: "auto", opacity: 1, transition: spring }}
+      exit={{ height: 0, opacity: 0, transition: { duration: 0.15, ease: "easeIn" } }}
     >
+    <div className="result">
       <div className="result-head">
         <strong>Login for {who}</strong>
         <button className="ghost" aria-label="Close" onClick={onClose}>
@@ -67,6 +68,7 @@ function Result({ made, who, onClose }: { made: MadeLogin; who: string; onClose:
       {!made.on_router && (
         <small className="bad">Not on the router yet: {made.error}. The agent keeps trying.</small>
       )}
+    </div>
     </m.div>
   );
 }

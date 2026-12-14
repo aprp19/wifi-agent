@@ -229,3 +229,48 @@ aside { height: 100%; overscroll-behavior: contain; }
     rgb(31 10 16 / 0.2);
 }
 main > footer, aside .save { background: rgb(31 10 16 / 0.28); }
+
+/* ---- More room: the screens were packed too tightly ---- */
+:root { font-size: 14px; line-height: 1.5; }
+header { height: 54px; padding: 0 10px 0 16px; gap: 4px; }
+.panel-layer { top: 0; }
+main { gap: 18px; padding-top: 10px; }
+main > div, .search { margin: 0 18px; }
+main > .scroll { padding: 2px 18px 8px; }
+.find { gap: 10px; }
+.search input { height: 38px; }
+input.date { height: 40px; width: 148px; }
+h1 { font-size: 22px; margin-bottom: 4px; }
+h2 { font-size: 13px; margin: 0 0 12px; }
+.scroll h2 { margin-top: 26px; }
+.scroll h2:first-child, .result-wrap + h2 { margin-top: 0; }
+h3 { margin: 24px 4px 10px; }
+h3:first-of-type { margin-top: 8px; }
+#orders { gap: 12px; }
+.order { padding: 16px; gap: 14px; }
+.order .who { gap: 5px; }
+.voucher { margin-top: 4px; }
+.option { min-height: 56px; padding: 10px 18px; gap: 14px; }
+.option.field { grid-template-columns: 132px minmax(0, 1fr); }
+input.plain, select { height: 36px; padding: 0 10px; }
+.group { margin-bottom: 14px; }
+aside { padding: 8px 18px 20px; }
+.panel-head { margin-bottom: 18px; }
+aside li { padding: 16px 18px; gap: 8px; margin-bottom: 12px; }
+aside > p { margin-bottom: 14px; }
+.result-wrap .result { margin-bottom: 22px; }
+.result { padding: 16px 18px; gap: 10px; }
+.cred code { font-size: 22px; }
+.status { padding: 0 18px; }
+main > footer { padding: 14px 18px; gap: 12px; }
+aside .save { margin: auto -18px 0; padding: 14px 18px; }
+#error { margin: 0 18px 10px; padding: 10px 14px; }
+button { padding: 7px 14px; }
+.meter { height: 5px; margin: 4px 0; }
+.live-head { margin-bottom: 2px; }
+aside li small { line-height: 1.5; }
+
+/* The Save bar must hide the rows scrolling under it. */
+aside .save { background: rgb(31 10 16 / 0.95); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-top: 1px solid var(--line); }
+aside:has(> .save) { padding-bottom: 0; }
+aside > .save { margin-top: 20px; }

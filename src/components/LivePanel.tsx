@@ -71,7 +71,7 @@ export default function LivePanel({ orders, onClose }: Props) {
       {live.isSuccess && rows.length === 0 && <p className="muted">No logins made by the agent are on the router.</p>}
       <ul>
         {rows.map((r) => (
-          <Row key={r.id} row={r} who={names.get(r.username) ?? ""} now={now} />
+          <Row key={r.id} row={r} who={names.get(r.username) ?? r.label} now={now} />
         ))}
       </ul>
     </aside>

@@ -1,0 +1,40 @@
+# Builds the Windows installer on GitHub and attaches it to the release of the tag.
+# Release: bump the version (package.json, src-tauri/Cargo.toml, src-tauri/tauri.conf.json),
+# commit, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Pelita WiFi Agent ${{ github.ref_name }}
+          releaseBody: See the notes below. The installer is unsigned, so Windows SmartScreen may warn on first run ("More info", then "Run anyway"). Installing over an older version keeps settings and saved passwords.
+          releaseDraft: false
+          prerelease: false

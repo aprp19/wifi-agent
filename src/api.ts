@@ -59,6 +59,8 @@ export interface MadeLogin {
 export interface LoginRow {
   id: string;
   username: string;
+  /** Who it was made for, from the router comment; may be empty. */
+  label: string;
   /** Unix seconds the booking ends; null for logins made before the agent stamped them. */
   until: number | null;
   limit_seconds: number;

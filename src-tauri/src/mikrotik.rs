@@ -188,11 +188,25 @@ pub fn until_of(comment: &str) -> Option<i64> {
         .and_then(|n| n.parse().ok())
 }
 
+/// The guest's name the agent wrote after the stamp: `PELITA until=123 Rina Kusuma` gives
+/// `Rina Kusuma`. Empty when the comment holds only the login's own name.
+pub fn label_of(comment: &str, username: &str) -> String {
+    let words: Vec<&str> = comment
+        .split_whitespace()
+        .skip(1)
+        .filter(|w| !w.starts_with("until="))
+        .collect();
+    let text = words.join(" ");
+    if text == username { String::new() } else { text }
+}
+
 /// A login on the router with what it has used and whether someone is on it right now.
 #[derive(Clone, serde::Serialize, Default, Debug)]
 pub struct LoginRow {
     pub id: String,
     pub username: String,
+    /// Who it was made for, from the comment; may be empty.
+    pub label: String,
     pub until: Option<i64>,
     pub limit_seconds: u64,
     pub used_seconds: u64,
@@ -254,6 +268,7 @@ impl Router {
             .map(|u| LoginRow {
                 id: u[".id"].as_str().unwrap_or_default().to_string(),
                 username: u["name"].as_str().unwrap_or_default().to_string(),
+                label: label_of(u["comment"].as_str().unwrap_or_default(), u["name"].as_str().unwrap_or_default()),
                 until: until_of(u["comment"].as_str().unwrap_or_default()),
                 limit_seconds: parse_duration(u["limit-uptime"].as_str().unwrap_or_default()),
                 used_seconds: parse_duration(u["uptime"].as_str().unwrap_or_default()),
@@ -269,6 +284,12 @@ impl Router {
                 row.address = session["address"].as_str().unwrap_or_default().to_string();
                 row.mac = session["mac-address"].as_str().unwrap_or_default().to_string();
                 row.session_seconds = parse_duration(session["uptime"].as_str().unwrap_or_default());
+                // The router adds a session to the login's own uptime only when it ends, so while
+                // the guest is online the time used is that total plus the running session.
+                row.used_seconds += row.session_seconds;
+                // Bytes follow the same rule: the login only gets them when the session ends.
+                row.bytes_in += number(&session["bytes-in"]);
+                row.bytes_out += number(&session["bytes-out"]);
                 row.session_ids.push(session[".id"].as_str().unwrap_or_default().to_string());
             }
         }
@@ -286,7 +307,14 @@ impl Router {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_duration, routeros_duration, until_of};
+    use super::{label_of, parse_duration, routeros_duration, until_of};
+
+    #[test]
+    fn reads_the_guest_name() {
+        assert_eq!(label_of("PELITA until=1765300000 Rina Kusuma", "PLT-A"), "Rina Kusuma");
+        assert_eq!(label_of("PELITA until=5 PLT-A", "PLT-A"), "");
+        assert_eq!(label_of("PELITA PLT-A", "PLT-A"), "");
+    }
 
     #[test]
     fn parses_routeros_time() {

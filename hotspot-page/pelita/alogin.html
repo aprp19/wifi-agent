@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a32848" />
+    <meta http-equiv="refresh" content="2; url=$(link-redirect)">
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>Wi-Fi Pelita - Terhubung</title>
+    <link rel="stylesheet" href="css/pelita.css">
+    <script>
+        function startClock() {
+            $(if popup == 'true')
+            open('$(link-status)', 'hotspot_status', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=290,height=200');
+            $(endif)
+            location.href = unescape('$(link-redirect-esc)');
+        }
+    </script>
+</head>
+<body onLoad="startClock()">
+    <div class="wrap">
+        <div class="brand">
+            <img src="img/logo.svg" alt="" width="76" height="76" />
+            <b>Pelita Coworking Space</b>
+        </div>
+
+        <div class="card">
+            <h1><span class="ok-dot"></span>Berhasil terhubung</h1>
+            <p class="lead">Selamat bekerja! Halaman akan terbuka sebentar lagi.</p>
+            <p class="help">Kalau tidak berpindah, ketuk <a href="$(link-redirect)">di sini</a>.</p>
+        </div>
+
+        <p class="foot">Wi-Fi Pelita Coworking Space</p>
+    </div>
+</body>
+</html>

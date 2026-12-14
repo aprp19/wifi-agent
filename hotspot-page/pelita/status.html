@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+<head>
+$(if refresh-timeout)
+    <meta http-equiv="refresh" content="$(refresh-timeout-secs)">
+$(endif)
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a32848" />
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>Wi-Fi Pelita - Status</title>
+    <link rel="stylesheet" href="css/pelita.css">
+    <script>
+$(if advert-pending == 'yes')
+        var popup = '';
+        function focusAdvert() {
+            if (window.focus) popup.focus();
+        }
+        function openAdvert() {
+            popup = open('$(link-advert)', 'hotspot_advert', '');
+            setTimeout("focusAdvert()", 1000);
+        }
+$(endif)
+        function openLogout() {
+            if (window.name != 'hotspot_status') return true;
+            open('$(link-logout)', 'hotspot_logout', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=280,height=250');
+            window.close();
+            return false;
+        }
+    </script>
+</head>
+<body $(if advert-pending == 'yes') onLoad="openAdvert()" $(endif)>
+    <div class="wrap">
+        <div class="brand">
+            <img src="img/logo.svg" alt="" width="76" height="76" />
+            <b>Pelita Coworking Space</b>
+        </div>
+
+        <div class="card">
+            <h1><span class="ok-dot"></span>Kamu sudah terhubung</h1>
+            $(if login-by == 'trial')
+            <p class="lead">Akses percobaan</p>
+            $(elif login-by != 'mac')
+            <p class="lead">Halo, $(username)!</p>
+            $(endif)
+
+            <form action="$(link-logout)" name="logout" onSubmit="return openLogout()">
+                <dl>
+                    <div><dt>Alamat IP</dt><dd>$(ip)</dd></div>
+                    $(if session-time-left)
+                    <div><dt>Sudah terpakai</dt><dd>$(uptime)</dd></div>
+                    <div><dt>Sisa waktu</dt><dd>$(session-time-left)</dd></div>
+                    $(else)
+                    <div><dt>Terhubung</dt><dd>$(uptime)</dd></div>
+                    $(endif)
+                    <div><dt>Data diunduh</dt><dd>$(bytes-out-nice)</dd></div>
+                    <div><dt>Data diunggah</dt><dd>$(bytes-in-nice)</dd></div>
+                    $(if blocked == 'yes')
+                    <div><dt>Status</dt><dd><a href="$(link-advert)" target="hotspot_advert">Iklan perlu dilihat</a></dd></div>
+                    $(elif refresh-timeout)
+                    <div><dt>Diperbarui tiap</dt><dd>$(refresh-timeout)</dd></div>
+                    $(endif)
+                </dl>
+                $(if login-by-mac != 'yes')
+                <input type="submit" value="Keluar" class="quiet-submit" />
+                $(endif)
+            </form>
+        </div>
+
+        <p class="foot">Wi-Fi Pelita Coworking Space</p>
+    </div>
+</body>
+</html>

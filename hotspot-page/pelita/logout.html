@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a32848" />
+    <meta http-equiv="pragma" content="no-cache">
+    <meta http-equiv="expires" content="-1">
+    <title>Wi-Fi Pelita - Keluar</title>
+    <link rel="stylesheet" href="css/pelita.css">
+    <script>
+        function openLogin() {
+            if (window.name != 'hotspot_logout') return true;
+            open('$(link-login)', '_blank', '');
+            window.close();
+            return false;
+        }
+    </script>
+</head>
+<body>
+    <div class="wrap">
+        <div class="brand">
+            <img src="img/logo.svg" alt="" width="76" height="76" />
+            <b>Pelita Coworking Space</b>
+        </div>
+
+        <div class="card">
+            <h1>Kamu sudah keluar</h1>
+            <p class="lead">Terima kasih sudah memakai Wi-Fi Pelita.</p>
+            <dl>
+                <div><dt>Nama pengguna</dt><dd>$(username)</dd></div>
+                <div><dt>Lama terhubung</dt><dd>$(uptime)</dd></div>
+                $(if session-time-left)
+                <div><dt>Sisa waktu</dt><dd>$(session-time-left)</dd></div>
+                $(endif)
+                <div><dt>Data diunduh</dt><dd>$(bytes-out-nice)</dd></div>
+                <div><dt>Data diunggah</dt><dd>$(bytes-in-nice)</dd></div>
+            </dl>
+            <form action="$(link-login)" name="login" onSubmit="return openLogin()">
+                <input type="submit" value="Masuk lagi" />
+            </form>
+        </div>
+
+        <p class="foot">Wi-Fi Pelita Coworking Space</p>
+    </div>
+</body>
+</html>

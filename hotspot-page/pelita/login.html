@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#a32848" />
+    <title>Wi-Fi Pelita - Masuk</title>
+    <link rel="stylesheet" href="css/pelita.css">
+</head>
+<body>
+    $(if chap-id)
+    <form name="sendin" action="$(link-login-only)" method="post" style="display:none">
+        <input type="hidden" name="username" />
+        <input type="hidden" name="password" />
+        <input type="hidden" name="dst" value="$(link-orig)" />
+        <input type="hidden" name="popup" value="true" />
+    </form>
+
+    <script src="/md5.js"></script>
+    <script>
+        function doLogin() {
+            document.sendin.username.value = document.login.username.value;
+            document.sendin.password.value = hexMD5('$(chap-id)' + document.login.password.value + '$(chap-challenge)');
+            document.sendin.submit();
+            return false;
+        }
+    </script>
+    $(endif)
+
+    <div class="wrap">
+        <div class="brand">
+            <img src="img/logo.svg" alt="" width="76" height="76" />
+            <b>Pelita Coworking Space</b>
+        </div>
+
+        <div class="card">
+            <h1>Masuk ke Wi-Fi</h1>
+            <p class="lead">Pakai nama pengguna dan kata sandi dari halaman booking kamu.</p>
+
+            $(if error)<p class="alert" id="err">$(error)</p>$(endif)
+
+            <form name="login" action="$(link-login-only)" method="post" $(if chap-id) onSubmit="return doLogin()" $(endif)>
+                <input type="hidden" name="dst" value="$(link-orig)" />
+                <input type="hidden" name="popup" value="true" />
+
+                <label class="field">
+                    <span>Nama pengguna</span>
+                    <div class="input">
+                        <input name="username" type="text" value="$(username)" autocomplete="username" autocapitalize="characters" autocorrect="off" spellcheck="false" />
+                    </div>
+                </label>
+
+                <label class="field">
+                    <span>Kata sandi</span>
+                    <div class="input">
+                        <input name="password" id="pw" type="password" autocomplete="current-password" inputmode="numeric" />
+                        <button type="button" class="show" id="show">Lihat</button>
+                    </div>
+                </label>
+
+                <input type="submit" value="Sambungkan" />
+            </form>
+
+            $(if error == "")$(if trial == 'yes')<p class="help">Cuma mau coba? <a href="$(link-login-only)?dst=$(link-orig-esc)&amp;username=T-$(mac-esc)">Pakai akses percobaan</a></p>$(endif)$(endif)
+            <p class="help">Belum punya akun? Akunnya muncul di halaman booking kamu setelah pembayaran berhasil.</p>
+        </div>
+
+        <p class="foot">Wi-Fi Pelita Coworking Space</p>
+    </div>
+
+    <script>
+        (function () {
+            // Show/hide the password.
+            var pw = document.getElementById('pw'), btn = document.getElementById('show');
+            btn.onclick = function () {
+                var hidden = pw.type === 'password';
+                pw.type = hidden ? 'text' : 'password';
+                btn.textContent = hidden ? 'Sembunyi' : 'Lihat';
+            };
+            // Say the router's common refusals in Indonesian; anything else stays as the router wrote it.
+            var err = document.getElementById('err');
+            if (err) {
+                var t = err.textContent.toLowerCase(), words = [
+                    ['invalid username or password', 'Nama pengguna atau kata sandi salah. Cek lagi ya.'],
+                    ['uptime limit', 'Waktu Wi-Fi kamu sudah habis.'],
+                    ['no more sessions', 'Akun ini sedang dipakai di perangkat lain.'],
+                    ['already logged in', 'Akun ini sedang dipakai di perangkat lain.'],
+                    ['simultaneous session limit', 'Akun ini sedang dipakai di perangkat lain.'],
+                    ['user not found', 'Nama pengguna tidak ditemukan.'],
+                    ['session timeout', 'Sesi kamu sudah berakhir.']
+                ];
+                for (var i = 0; i < words.length; i++) {
+                    if (t.indexOf(words[i][0]) > -1) { err.textContent = words[i][1]; break; }
+                }
+            }
+            document.login.username.focus();
+        })();
+    </script>
+</body>
+</html>

@@ -52,6 +52,14 @@ pub struct Backend {
     key: String,
 }
 
+/// A list from the backend. An empty one may arrive as `null`, which is not an error.
+fn list<T: serde::de::DeserializeOwned>(data: Value) -> Result<Vec<T>, String> {
+    if data.is_null() {
+        return Ok(Vec::new());
+    }
+    serde_json::from_value(data).map_err(|e| format!("Unexpected answer from backend: {e}"))
+}
+
 impl Backend {
     pub fn new(s: &Settings, key: &str) -> Result<Self, String> {
         if s.backend_url.is_empty() {
@@ -93,7 +101,7 @@ impl Backend {
     /// Takes the logins that wait to be made on the router.
     pub async fn claim(&self) -> Result<Vec<Job>, String> {
         let data = self.send(self.http.post(format!("{}/claim", self.base))).await?;
-        serde_json::from_value(data).map_err(|e| format!("Unexpected answer from backend: {e}"))
+        list(data)
     }
 
     pub async fn report(&self, uid: &str, result: Result<&str, &str>) -> Result<(), String> {
@@ -108,7 +116,7 @@ impl Backend {
         let data = self
             .send(self.http.get(format!("{}/orders", self.base)).query(&[("date", date), ("q", q)]))
             .await?;
-        serde_json::from_value(data).map_err(|e| format!("Unexpected answer from backend: {e}"))
+        list(data)
     }
 
     /// Asks for a login by hand. It comes back already claimed for this agent.
